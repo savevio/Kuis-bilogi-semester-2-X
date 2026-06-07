@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌸 Kuis IPA Seru - Persiapan Ujian</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink-50: #fff0f5;
+    --pink-100: #ffd6e7;
+    --pink-200: #ffadd2;
+    --pink-300: #ff85b8;
+    --pink-400: #f06292;
+    --pink-500: #e91e8c;
+    --pink-600: #c2185b;
+    --pink-700: #880e4f;
+    --rose: #ff4081;
+    --soft: #fff5f9;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(135deg, #ffe4f0 0%, #ffd6eb 30%, #f8bbd9 60%, #fce4ec 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Floating bubbles background */
+  .bubbles {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .bubble {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-100px) scale(1); opacity: 0; }
+  }
+
+  .container {
+    position: relative; z-index: 1;
+    max-width: 800px; margin: 0 auto; padding: 20px;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    text-align: center; padding: 30px 20px 20px;
+  }
+  .header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.8rem; color: var(--pink-700);
+    text-shadow: 3px 3px 0 rgba(255,255,255,0.6);
+    letter-spacing: 1px;
+  }
+  .header p {
+    color: var(--pink-600); font-size: 1rem; margin-top: 6px;
+    font-weight: 600;
+  }
+  .flower { font-size: 2rem; display: inline-block; animation: spin 4s linear infinite; }
+  @keyframes spin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+
+  /* ===== SCORE BAR ===== */
+  .score-bar {
+    background: white; border-radius: 50px;
+    padding: 10px 24px; margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 4px 20px rgba(233,30,140,0.15);
+    max-width: 500px;
+  }
+  .score-item { text-align: center; }
+  .score-label { font-size: 11px; color: var(--pink-400); font-weight: 700; text-transform: uppercase; }
+  .score-value { font-size: 1.6rem; font-weight: 900; color: var(--pink-600); font-family: 'Fredoka One', cursive; }
+
+  /* ===== TOPIC SELECTOR ===== */
+  .topic-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-bottom: 24px;
+  }
+  .topic-btn {
+    background: white; border: 2.5px solid var(--pink-200);
+    border-radius: 16px; padding: 14px 10px;
+    cursor: pointer; text-align: center;
+    transition: all 0.2s; font-family: 'Nunito', sans-serif;
+    font-weight: 700; color: var(--pink-600);
+  }
+  .topic-btn:hover, .topic-btn.active {
+    background: var(--pink-500); border-color: var(--pink-500);
+    color: white; transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(233,30,140,0.3);
+  }
+  .topic-icon { font-size: 1.8rem; display: block; margin-bottom: 6px; }
+  .topic-num { font-size: 11px; opacity: 0.7; }
+
+  /* ===== QUESTION CARD ===== */
+  .question-card {
+    background: white; border-radius: 24px;
+    padding: 28px; margin-bottom: 16px;
+    box-shadow: 0 8px 32px rgba(233,30,140,0.12);
+    border: 2px solid var(--pink-100);
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .q-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+  }
+  .q-badge {
+    background: linear-gradient(135deg, var(--pink-400), var(--pink-600));
+    color: white; border-radius: 50px; padding: 4px 14px;
+    font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .q-topic {
+    color: var(--pink-400); font-size: 12px; font-weight: 700;
+  }
+
+  /* Image */
+  .q-image {
+    width: 100%; border-radius: 14px; margin-bottom: 16px;
+    max-height: 200px; object-fit: cover;
+    border: 2px solid var(--pink-100);
+  }
+
+  .question-text {
+    font-size: 1.05rem; font-weight: 700; color: #4a1535;
+    line-height: 1.5; margin-bottom: 20px;
+  }
+
+  /* ===== OPTIONS ===== */
+  .options { display: grid; gap: 10px; }
+  .option-btn {
+    background: var(--soft); border: 2px solid var(--pink-100);
+    border-radius: 14px; padding: 13px 18px;
+    cursor: pointer; text-align: left;
+    font-family: 'Nunito', sans-serif; font-size: 0.92rem;
+    font-weight: 600; color: #5a1535;
+    transition: all 0.2s; display: flex; align-items: flex-start; gap: 10px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--pink-400); background: var(--pink-50);
+    transform: translateX(4px);
+  }
+  .option-btn.correct {
+    background: #e8f5e9; border-color: #4caf50; color: #1b5e20;
+    animation: pulse-green 0.4s ease;
+  }
+  .option-btn.wrong {
+    background: #fce4ec; border-color: #e91e63; color: #880e4f;
+    animation: shake 0.4s ease;
+  }
+  @keyframes pulse-green {
+    0%,100%{transform:scale(1)} 50%{transform:scale(1.02)}
+  }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)}
+  }
+  .option-letter {
+    background: var(--pink-200); color: var(--pink-700);
+    border-radius: 8px; width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 13px; flex-shrink: 0;
+  }
+  .option-btn.correct .option-letter { background: #a5d6a7; color: #1b5e20; }
+  .option-btn.wrong .option-letter { background: #f48fb1; color: #880e4f; }
+
+  /* ===== FEEDBACK ===== */
+  .feedback {
+    margin-top: 14px; padding: 14px 18px;
+    border-radius: 14px; font-size: 0.9rem; font-weight: 700;
+    display: none; animation: fadeIn 0.3s ease;
+    line-height: 1.5;
+  }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  .feedback.correct-fb {
+    background: #e8f5e9; border: 1.5px solid #4caf50; color: #2e7d32; display: block;
+  }
+  .feedback.wrong-fb {
+    background: #fce4ec; border: 1.5px solid #e91e63; color: #880e4f; display: block;
+  }
+
+  /* ===== PROGRESS ===== */
+  .progress-wrap {
+    background: var(--pink-100); border-radius: 50px; height: 8px; margin: 16px 0;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%; border-radius: 50px;
+    background: linear-gradient(90deg, var(--pink-400), var(--rose));
+    transition: width 0.4s ease;
+  }
+  .progress-text { font-size: 12px; color: var(--pink-500); font-weight: 700; text-align: right; margin-top: 4px; }
+
+  /* ===== NAV BUTTONS ===== */
+  .nav-btns {
+    display: flex; gap: 12px; margin-top: 18px;
+  }
+  .btn {
+    flex: 1; padding: 14px; border: none; border-radius: 14px;
+    font-family: 'Nunito', sans-serif; font-size: 1rem;
+    font-weight: 800; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink-500), var(--pink-600));
+    color: white;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(233,30,140,0.4); }
+  .btn-secondary {
+    background: white; color: var(--pink-500);
+    border: 2px solid var(--pink-200);
+  }
+  .btn-secondary:hover { background: var(--pink-50); border-color: var(--pink-400); }
+
+  /* ===== RESULT SCREEN ===== */
+  .result-screen {
+    background: white; border-radius: 28px; padding: 40px 28px;
+    text-align: center; box-shadow: 0 12px 40px rgba(233,30,140,0.2);
+    display: none;
+  }
+  .result-emoji { font-size: 5rem; margin-bottom: 12px; }
+  .result-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem; color: var(--pink-600); margin-bottom: 8px;
+  }
+  .result-score {
+    font-size: 4rem; font-family: 'Fredoka One', cursive;
+    color: var(--pink-500); margin: 12px 0;
+  }
+  .result-msg { color: #7b3a5a; font-size: 1rem; margin-bottom: 24px; line-height: 1.6; }
+  .result-detail {
+    background: var(--soft); border-radius: 16px; padding: 16px;
+    margin-bottom: 20px; text-align: left;
+  }
+  .result-detail h3 { color: var(--pink-600); margin-bottom: 10px; font-size: 0.95rem; }
+  .result-row {
+    display: flex; justify-content: space-between;
+    padding: 6px 0; border-bottom: 1px dashed var(--pink-100);
+    font-size: 0.88rem; color: #5a1535;
+  }
+
+  /* Stars */
+  .stars { font-size: 2.5rem; margin: 10px 0; }
+
+  /* Home screen */
+  .home-screen { text-align: center; }
+  .home-img {
+    width: 160px; height: 160px; object-fit: cover;
+    border-radius: 50%; border: 5px solid var(--pink-300);
+    box-shadow: 0 8px 30px rgba(233,30,140,0.3);
+    margin: 0 auto 20px; display: block;
+  }
+  .home-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.4rem; color: var(--pink-700); margin-bottom: 8px;
+  }
+  .home-sub { color: var(--pink-500); margin-bottom: 24px; font-weight: 600; }
+  .topic-select-title {
+    background: var(--pink-50); border-radius: 14px; padding: 12px 18px;
+    color: var(--pink-700); font-weight: 800; margin-bottom: 14px;
+    border-left: 4px solid var(--pink-400);
+    text-align: left;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .header h1 { font-size: 2rem; }
+    .topic-grid { grid-template-columns: repeat(2, 1fr); }
+    .result-score { font-size: 3rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Animated Bubbles -->
+<div class="bubbles" id="bubbles"></div>
+
+<div class="container">
+  <!-- HEADER -->
+  <div class="header">
+    <span class="flower">🌸</span>
+    <h1>Kuis IPA Pintar</h1>
+    <p>🎀 Latihan Soal Ujian Sains Kelas 5 & 6 🎀</p>
+  </div>
+
+  <!-- SCORE BAR -->
+  <div class="score-bar">
+    <div class="score-item">
+      <div class="score-label">✅ Benar</div>
+      <div class="score-value" id="score-correct">0</div>
+    </div>
+    <div class="score-item">
+      <div class="score-label">❌ Salah</div>
+      <div class="score-value" id="score-wrong">0</div>
+    </div>
+    <div class="score-item">
+      <div class="score-label">⭐ Poin</div>
+      <div class="score-value" id="score-points">0</div>
+    </div>
+    <div class="score-item">
+      <div class="score-label">📝 Soal</div>
+      <div class="score-value" id="score-total">0/30</div>
+    </div>
+  </div>
+
+  <!-- HOME SCREEN -->
+  <div id="home-screen" class="question-card home-screen">
+    <img src="https://images.unsplash.com/photo-1530026405186-ed1f139313f8?w=400&q=80" class="home-img" alt="Alam" onerror="this.src='https://via.placeholder.com/160x160/ffc0cb/880e4f?text=IPA'">
+    <div class="home-title">🌸 Siap Ujian IPA? 🌸</div>
+    <p class="home-sub">30 soal tricky dengan pilihan jawaban yang mirip-mirip!<br>Yuk buktikan kamu sudah belajar!</p>
+    <div class="topic-select-title">📚 Pilih Materi atau Mulai Semua:</div>
+    <div class="topic-grid">
+      <button class="topic-btn" onclick="startQuiz('all')">
+        <span class="topic-icon">🌺</span>
+        Semua Materi<br>
+        <span class="topic-num">30 soal</span>
+      </button>
+      <button class="topic-btn" onclick="startQuiz(0)">
+        <span class="topic-icon">🌿</span>
+        Biotik & Abiotik<br>
+        <span class="topic-num">Materi 31 · 6 soal</span>
+      </button>
+      <button class="topic-btn" onclick="startQuiz(1)">
+        <span class="topic-icon">🐝</span>
+        Interaksi Organisme<br>
+        <span class="topic-num">Materi 32 · 6 soal</span>
+      </button>
+      <button class="topic-btn" onclick="startQuiz(2)">
+        <span class="topic-icon">💧</span>
+        Siklus Air<br>
+        <span class="topic-num">Materi 33 · 6 soal</span>
+      </button>
+      <button class="topic-btn" onclick="startQuiz(3)">
+        <span class="topic-icon">🏭</span>
+        Dampak Lingkungan<br>
+        <span class="topic-num">Materi 34 · 6 soal</span>
+      </button>
+      <button class="topic-btn" onclick="startQuiz(4)">
+        <span class="topic-icon">♻️</span>
+        Solusi Lingkungan<br>
+        <span class="topic-num">Materi 35 · 6 soal</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- QUESTION SCREEN -->
+  <div id="question-screen" style="display:none;">
+    <div class="question-card">
+      <div class="q-header">
+        <div class="q-badge" id="q-badge">Soal 1 / 30</div>
+        <div class="q-topic" id="q-topic">🌿 Biotik & Abiotik</div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div class="progress-text" id="progress-text">0 / 30</div>
+
+      <img id="q-image" class="q-image" src="" alt="" style="display:none;">
+      <div class="question-text" id="question-text">Pertanyaan...</div>
+
+      <div class="options" id="options-container"></div>
+      <div class="feedback" id="feedback"></div>
+
+      <div class="nav-btns">
+        <button class="btn btn-secondary" onclick="goHome()">🏠 Menu</button>
+        <button class="btn btn-primary" id="next-btn" onclick="nextQuestion()" style="display:none;">Soal Berikutnya ➜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen" class="result-screen">
+    <div class="result-emoji" id="result-emoji">🌸</div>
+    <div class="result-title" id="result-title">Selesai!</div>
+    <div class="stars" id="result-stars">⭐⭐⭐</div>
+    <div class="result-score" id="result-score">0/30</div>
+    <div class="result-msg" id="result-msg">Pesan hasil...</div>
+    <div class="result-detail" id="result-detail"></div>
+    <div style="display:flex;gap:12px;">
+      <button class="btn btn-secondary" onclick="goHome()">🏠 Menu Utama</button>
+      <button class="btn btn-primary" onclick="retryQuiz()">🔄 Coba Lagi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// BANK SOAL - 30 Soal Tricky (6 per topik)
+// =============================================
+const allQuestions = [
+  // ===== TOPIK 1: Komponen Biotik & Abiotik (31) =====
+  {
+    topic: 0, topicName: "🌿 Biotik & Abiotik",
+    image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80",
+    question: "Perhatikan daftar berikut: tanah, batu, angin, cacing, rumput, suhu. Yang termasuk komponen ABIOTIK adalah...",
+    options: ["Tanah, batu, angin, suhu", "Tanah, batu, cacing, suhu", "Batu, angin, cacing, rumput", "Tanah, cacing, rumput, angin"],
+    correct: 0,
+    explanation: "✅ Abiotik = benda tak hidup: tanah, batu, angin, suhu, cahaya, air. Cacing dan rumput adalah makhluk hidup (biotik)."
+  },
+  {
+    topic: 0, topicName: "🌿 Biotik & Abiotik",
+    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80",
+    question: "Bakteri, jamur, dan ganggang hijau termasuk kelompok...",
+    options: ["Komponen abiotik karena sangat kecil", "Komponen biotik produsen dan dekomposer", "Komponen abiotik karena tidak terlihat mata", "Komponen biotik hanya sebagai konsumen"],
+    correct: 1,
+    explanation: "✅ Bakteri & jamur = dekomposer (pengurai). Ganggang hijau = produsen (dapat berfotosintesis). Ketiganya BIOTIK karena hidup."
+  },
+  {
+    topic: 0, topicName: "🌿 Biotik & Abiotik",
+    image: "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=80",
+    question: "Faktor abiotik yang PALING berpengaruh terhadap kehidupan tumbuhan di hutan adalah...",
+    options: ["Tanah, air, suhu, dan cahaya matahari", "Air, suhu, hewan, dan cahaya matahari", "Tanah, air, manusia, dan suhu", "Cahaya matahari, air, bakteri, dan suhu"],
+    correct: 0,
+    explanation: "✅ Tumbuhan dipengaruhi abiotik: tanah (nutrisi), air (fotosintesis), suhu (metabolisme), cahaya (fotosintesis). Hewan & manusia = biotik."
+  },
+  {
+    topic: 0, topicName: "🌿 Biotik & Abiotik",
+    image: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=600&q=80",
+    question: "Ekosistem kolam mengandung: ikan, eceng gondok, air, lumpur, fitoplankton, katak. Komponen biotik yang berperan sebagai produsen adalah...",
+    options: ["Ikan dan katak", "Eceng gondok dan fitoplankton", "Eceng gondok dan katak", "Fitoplankton dan ikan"],
+    correct: 1,
+    explanation: "✅ Produsen = organisme yang bisa membuat makanan sendiri (fotosintesis): eceng gondok (tumbuhan) dan fitoplankton (ganggang). Ikan & katak = konsumen."
+  },
+  {
+    topic: 0, topicName: "🌿 Biotik & Abiotik",
+    image: "https://images.unsplash.com/photo-1574482620826-40685ca5eaef?w=600&q=80",
+    question: "Komponen biotik yang berperan MENGURAIKAN sisa makhluk hidup yang sudah mati menjadi zat anorganik disebut...",
+    options: ["Produsen, contohnya tumbuhan hijau", "Konsumen tingkat I, contohnya ulat", "Dekomposer, contohnya bakteri dan jamur", "Konsumen tingkat II, contohnya katak"],
+    correct: 2,
+    explanation: "✅ Dekomposer/pengurai = bakteri dan jamur. Mereka mengurai bangkai/sampah organik → zat mineral → dipakai produsen lagi. Bukan konsumen!"
+  },
+  {
+    topic: 0, topicName: "🌿 Biotik & Abiotik",
+    image: "https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=600&q=80",
+    question: "Pernyataan yang BENAR tentang perbedaan biotik dan abiotik adalah...",
+    options: ["Biotik dapat bergerak, abiotik tidak dapat bergerak sama sekali", "Biotik terdiri dari makhluk hidup, abiotik terdiri dari benda tak hidup", "Biotik hanya ada di darat, abiotik hanya ada di air", "Biotik tidak membutuhkan abiotik untuk bertahan hidup"],
+    correct: 1,
+    explanation: "✅ Definisi tepat: Biotik = semua makhluk hidup. Abiotik = benda tak hidup. Batu bisa 'bergerak' (longsor), air mengalir — jadi gerak bukan pembeda utama."
+  },
+
+  // ===== TOPIK 2: Interaksi Antarorganisme (32) =====
+  {
+    topic: 1, topicName: "🐝 Interaksi Organisme",
+    image: "https://images.unsplash.com/photo-1559827291-72ee739d0d9a?w=600&q=80",
+    question: "Hubungan antara lebah dan bunga adalah contoh simbiosis...",
+    options: ["Parasitisme, karena lebah mengambil nektar dari bunga", "Komensalisme, karena hanya lebah yang diuntungkan", "Mutualisme, karena lebah dan bunga sama-sama diuntungkan", "Mutualisme, karena bunga membutuhkan lebah untuk hidup"],
+    correct: 2,
+    explanation: "✅ Mutualisme: Lebah dapat nektar (untung) + membantu penyerbukan bunga (bunga untung). Keduanya diuntungkan = MUTUALISME."
+  },
+  {
+    topic: 1, topicName: "🐝 Interaksi Organisme",
+    image: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=600&q=80",
+    question: "Ikan remora menempel pada tubuh ikan hiu untuk mendapat sisa makanan. Ikan hiu tidak dirugikan. Ini adalah simbiosis...",
+    options: ["Mutualisme karena ikan hiu ikut terbantu dibersihkan", "Parasitisme karena ikan remora menempel seperti parasit", "Komensalisme karena hanya ikan remora yang diuntungkan", "Netralisme karena hiu tidak peduli dengan remora"],
+    correct: 2,
+    explanation: "✅ Komensalisme: Remora untung (dapat makanan), hiu TIDAK dirugikan NOR diuntungkan = KOMENSALISME. Beda dengan mutualisme (dua-duanya untung)."
+  },
+  {
+    topic: 1, topicName: "🐝 Interaksi Organisme",
+    image: "https://images.unsplash.com/photo-1550159930-40066082a4fc?w=600&q=80",
+    question: "Tali putri (tumbuhan parasit) menempel pada tanaman inang. Tali putri diuntungkan, tanaman inang DIRUGIKAN. Ini adalah contoh...",
+    options: ["Komensalisme karena tali putri hanya menumpang", "Mutualisme karena tali putri membantu tanaman inang", "Parasitisme karena tali putri merugikan inangnya", "Netralisme karena tidak ada yang benar-benar rugi"],
+    correct: 2,
+    explanation: "✅ Parasitisme: Tali putri untung (dapat nutrisi), tanaman inang RUGI (nutrisinya diambil). Ingat: Parasit = yang satu untung, yang lain RUGI!"
+  },
+  {
+    topic: 1, topicName: "🐝 Interaksi Organisme",
+    image: "https://images.unsplash.com/photo-1534470397870-9f2f52fc49ef?w=600&q=80",
+    question: "Dalam ekosistem sawah: padi → tikus → ular → elang. Hubungan antara ular dan tikus adalah...",
+    options: ["Simbiosis mutualisme karena ular menjaga sawah dari tikus", "Predasi karena ular (predator) memakan tikus (mangsa)", "Simbiosis parasitisme karena ular merugikan tikus", "Kompetisi karena ular dan tikus berebut makanan"],
+    correct: 1,
+    explanation: "✅ Predasi = hubungan mangsa-predator. Ular = predator, tikus = mangsa. Ini BUKAN simbiosis! Simbiosis = hubungan hidup bersama jangka panjang."
+  },
+  {
+    topic: 1, topicName: "🐝 Interaksi Organisme",
+    image: "https://images.unsplash.com/photo-1546587348-d12660c30c50?w=600&q=80",
+    question: "Anggrek yang hidup menempel di pohon besar hanya menggunakan pohon sebagai tempat tumbuh, bukan mengambil nutrisinya. Ini adalah contoh...",
+    options: ["Parasitisme karena anggrek menempel seperti benalu", "Mutualisme karena pohon mendapat manfaat dari anggrek", "Komensalisme karena hanya anggrek yang diuntungkan", "Parasitisme karena pohon terbebani berat anggrek"],
+    correct: 2,
+    explanation: "✅ Komensalisme: Anggrek untung (dapat tempat tumbuh, cahaya), pohon tidak rugi NOR untung. Beda dengan BENALU yang mengambil nutrisi (parasitisme)!"
+  },
+  {
+    topic: 1, topicName: "🐝 Interaksi Organisme",
+    image: "https://images.unsplash.com/photo-1612825173281-9a193378527e?w=600&q=80",
+    question: "Singa dan cheetah hidup di savana yang sama dan membutuhkan mangsa yang sama. Hubungan keduanya disebut...",
+    options: ["Predasi karena singa memangsa cheetah", "Mutualisme karena mereka berburu bersama", "Kompetisi/persaingan karena berebut sumber daya yang sama", "Komensalisme karena cheetah ikut sisa mangsa singa"],
+    correct: 2,
+    explanation: "✅ Kompetisi = persaingan antar-organisme untuk mendapatkan sumber daya yang sama (makanan, wilayah, pasangan). Singa vs cheetah berebut mangsa = KOMPETISI."
+  },
+
+  // ===== TOPIK 3: Siklus Air (33) =====
+  {
+    topic: 2, topicName: "💧 Siklus Air",
+    image: "https://images.unsplash.com/photo-1503756234508-e2fdc1cb3e23?w=600&q=80",
+    question: "Proses menguapnya air dari permukaan laut, sungai, dan danau karena panas matahari disebut...",
+    options: ["Kondensasi, yaitu pengembunan uap air menjadi awan", "Evaporasi, yaitu penguapan air permukaan oleh panas matahari", "Transpirasi, yaitu penguapan air melalui daun tumbuhan", "Presipitasi, yaitu jatuhnya air dari atmosfer ke bumi"],
+    correct: 1,
+    explanation: "✅ Evaporasi = penguapan air dari permukaan (laut, danau, sungai). Transpirasi = penguapan lewat daun. Keduanya berbeda! Kondensasi = pengembunan (sebaliknya)."
+  },
+  {
+    topic: 2, topicName: "💧 Siklus Air",
+    image: "https://images.unsplash.com/photo-1489515217757-5fd1be406fef?w=600&q=80",
+    question: "Uap air naik ke atmosfer, mendingin, dan berubah menjadi butiran air kecil yang membentuk awan. Proses ini disebut...",
+    options: ["Evaporasi karena uap air naik ke atas", "Transpirasi karena melibatkan tumbuhan", "Kondensasi karena uap air berubah menjadi titik-titik air", "Presipitasi karena air turun dari langit"],
+    correct: 2,
+    explanation: "✅ Kondensasi = uap air (gas) berubah menjadi cair/padat saat mendingin di atmosfer → membentuk awan dan awan. Bukan presipitasi (itu hujan turun)!"
+  },
+  {
+    topic: 2, topicName: "💧 Siklus Air",
+    image: "https://images.unsplash.com/photo-1433863448220-78aaa064ff47?w=600&q=80",
+    question: "Air hujan yang meresap masuk ke dalam tanah dan menjadi air bawah tanah disebut...",
+    options: ["Run off (aliran permukaan) karena air mengalir di permukaan", "Infiltrasi karena air meresap masuk ke dalam tanah", "Presipitasi karena air jatuh dari awan ke bumi", "Kondensasi karena air berubah wujud di dalam tanah"],
+    correct: 1,
+    explanation: "✅ Infiltrasi = proses meresapnya air ke dalam tanah → menjadi air tanah. Run off = air yang mengalir di permukaan tanah (tidak meresap)."
+  },
+  {
+    topic: 2, topicName: "💧 Siklus Air",
+    image: "https://images.unsplash.com/photo-1437603568260-1950d3ca6eab?w=600&q=80",
+    question: "Urutan tahapan siklus air yang BENAR adalah...",
+    options: ["Kondensasi → evaporasi → presipitasi → infiltrasi", "Evaporasi → kondensasi → presipitasi → infiltrasi/run off", "Presipitasi → evaporasi → infiltrasi → kondensasi", "Transpirasi → presipitasi → kondensasi → evaporasi"],
+    correct: 1,
+    explanation: "✅ Urutan benar: Air menguap (evaporasi/transpirasi) → uap air mengembun jadi awan (kondensasi) → turun hujan (presipitasi) → meresap/mengalir (infiltrasi/run off)."
+  },
+  {
+    topic: 2, topicName: "💧 Siklus Air",
+    image: "https://images.unsplash.com/photo-1504701954957-2010ec3bcec1?w=600&q=80",
+    question: "Proses penguapan air melalui stomata (pori-pori) daun tumbuhan disebut...",
+    options: ["Evaporasi karena tumbuhan juga menguapkan air", "Respirasi karena terjadi di dalam sel tumbuhan", "Transpirasi karena penguapan khusus melalui daun tumbuhan", "Fotosintesis karena melibatkan cahaya dan daun"],
+    correct: 2,
+    explanation: "✅ Transpirasi = penguapan air KHUSUS melalui daun tumbuhan (stomata). Evaporasi = dari permukaan air (laut/danau). Keduanya menghasilkan uap air ke atmosfer."
+  },
+  {
+    topic: 2, topicName: "💧 Siklus Air",
+    image: "https://images.unsplash.com/photo-1519692933481-e162a57d6721?w=600&q=80",
+    question: "Penggundulan hutan (deforestasi) berdampak pada siklus air karena...",
+    options: ["Meningkatkan transpirasi sehingga lebih banyak hujan turun", "Mengurangi transpirasi dan infiltrasi, menyebabkan banjir dan kekeringan", "Meningkatkan kondensasi sehingga awan makin banyak terbentuk", "Mengurangi evaporasi sehingga siklus air berjalan lebih lambat saja"],
+    correct: 1,
+    explanation: "✅ Deforestasi → transpirasi berkurang (pohon hilang) + tanah tidak bisa menyerap air (infiltrasi berkurang) → air mengalir deras di permukaan → BANJIR saat hujan, KERING saat tidak hujan."
+  },
+
+  // ===== TOPIK 4: Dampak Perubahan Lingkungan (34) =====
+  {
+    topic: 3, topicName: "🏭 Dampak Lingkungan",
+    image: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=600&q=80",
+    question: "Limbah pabrik yang dibuang ke sungai menyebabkan ikan mati. Dampak ini terutama disebabkan oleh...",
+    options: ["Pencemaran udara karena bau limbah memengaruhi ikan", "Pencemaran air yang mengurangi kadar oksigen dalam air", "Pencemaran tanah karena limbah meresap dari sungai ke tanah", "Perubahan iklim yang membuat suhu sungai naik drastis"],
+    correct: 1,
+    explanation: "✅ Limbah pabrik di sungai = PENCEMARAN AIR. Zat kimia berbahaya menurunkan kadar O₂ → ikan kekurangan oksigen → mati. Ini bukan pencemaran udara!"
+  },
+  {
+    topic: 3, topicName: "🏭 Dampak Lingkungan",
+    image: "https://images.unsplash.com/photo-1584982751601-97ddc0e90a34?w=600&q=80",
+    question: "Penggunaan pestisida berlebihan pada pertanian berdampak...",
+    options: ["Hanya membunuh hama tanpa efek lain pada lingkungan", "Mencemari tanah dan air, membunuh organisme bukan target", "Meningkatkan kesuburan tanah karena mengandung zat kimia", "Hanya berbahaya bagi manusia, tidak bagi hewan liar"],
+    correct: 1,
+    explanation: "✅ Pestisida berlebihan mencemari TANAH dan AIR, membunuh organisme bukan target (cacing, lebah, ikan). Ini mengganggu keseimbangan ekosistem."
+  },
+  {
+    topic: 3, topicName: "🏭 Dampak Lingkungan",
+    image: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600&q=80",
+    question: "Pencemaran udara oleh gas CO₂ berlebihan dari kendaraan bermotor menyebabkan...",
+    options: ["Hujan asam langsung di dekat jalan raya yang padat", "Efek rumah kaca yang memicu pemanasan global (global warming)", "Lapisan ozon langsung berlubang di atas kota besar", "Kabut asap yang hanya berbahaya pada pagi hari"],
+    correct: 1,
+    explanation: "✅ Gas CO₂ berlebihan → EFEK RUMAH KACA → suhu bumi naik = PEMANASAN GLOBAL. Hujan asam disebabkan SO₂/NO₂, bukan CO₂. Lapisan ozon dirusak CFC."
+  },
+  {
+    topic: 3, topicName: "🏭 Dampak Lingkungan",
+    image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=600&q=80",
+    question: "Pembakaran hutan untuk membuka lahan pertanian berdampak pada makhluk hidup berupa...",
+    options: ["Meningkatnya keanekaragaman hayati karena lahan terbuka", "Hilangnya habitat dan punahnya spesies yang bergantung pada hutan", "Bertambahnya jumlah hewan karena hutan diganti ladang", "Tanah menjadi lebih subur sehingga makhluk hidup berkembang biak"],
+    correct: 1,
+    explanation: "✅ Pembakaran hutan = HILANGNYA HABITAT → hewan tidak punya tempat tinggal → populasi menurun → spesies bisa PUNAH. Keanekaragaman hayati BERKURANG, bukan bertambah."
+  },
+  {
+    topic: 3, topicName: "🏭 Dampak Lingkungan",
+    image: "https://images.unsplash.com/photo-1611735341450-74d61e660ad2?w=600&q=80",
+    question: "Banjir yang terjadi di kota setiap musim hujan terutama disebabkan oleh...",
+    options: ["Curah hujan yang sangat tinggi sehingga tidak bisa dihindari", "Berkurangnya daerah resapan air karena banyak bangunan beton", "Rusaknya tanggul sungai akibat usia yang sudah tua", "Peningkatan debit sungai akibat salju yang mencair di pegunungan"],
+    correct: 1,
+    explanation: "✅ Penyebab utama banjir kota = hilangnya DAERAH RESAPAN AIR (tanah diganti beton/aspal) sehingga air hujan tidak bisa meresap dan langsung mengalir = BANJIR."
+  },
+  {
+    topic: 3, topicName: "🏭 Dampak Lingkungan",
+    image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80",
+    question: "Perubahan lingkungan yang dapat menyebabkan kepunahan spesies tertentu adalah...",
+    options: ["Penanaman pohon di daerah gundul untuk penghijauan kembali", "Perburuan liar, kerusakan habitat, dan pencemaran lingkungan", "Pembuatan taman nasional untuk melindungi satwa liar", "Program penangkaran hewan langka oleh pemerintah"],
+    correct: 1,
+    explanation: "✅ Kepunahan disebabkan: perburuan liar (langsung membunuh), kerusakan habitat (hilang tempat tinggal), pencemaran (meracuni). Taman nasional & penangkaran = SOLUSI, bukan penyebab."
+  },
+
+  // ===== TOPIK 5: Solusi Masalah Lingkungan (35) =====
+  {
+    topic: 4, topicName: "♻️ Solusi Lingkungan",
+    image: "https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?w=600&q=80",
+    question: "Prinsip 3R (Reduce, Reuse, Recycle) yang BENAR diterapkan adalah...",
+    options: ["Recycle = mengurangi pemakaian, Reuse = menggunakan kembali, Reduce = mendaur ulang", "Reduce = mengurangi pemakaian, Reuse = menggunakan kembali, Recycle = mendaur ulang", "Reuse = mengurangi sampah, Reduce = memakai ulang, Recycle = membuang dengan benar", "Reduce = mendaur ulang, Reuse = mengurangi, Recycle = memakai kembali"],
+    correct: 1,
+    explanation: "✅ 3R yang benar: Reduce = MENGURANGI penggunaan bahan (beli secukupnya), Reuse = MENGGUNAKAN KEMBALI (botol isi ulang), Recycle = MENDAUR ULANG (kertas jadi kompos)."
+  },
+  {
+    topic: 4, topicName: "♻️ Solusi Lingkungan",
+    image: "https://images.unsplash.com/photo-1542601906897-42f72a5dd8e5?w=600&q=80",
+    question: "Reboisasi adalah solusi lingkungan yang bertujuan untuk...",
+    options: ["Membakar hutan tua agar diganti pohon baru yang lebih produktif", "Menanam kembali pohon di lahan yang gundul untuk memulihkan hutan", "Melarang semua penebangan pohon di seluruh wilayah Indonesia", "Mengganti hutan alam dengan perkebunan sawit yang lebih menguntungkan"],
+    correct: 1,
+    explanation: "✅ Reboisasi = penanaman kembali pohon di lahan GUNDUL/bekas tebangan. Tujuan: memulihkan fungsi hutan (resapan air, habitat, O₂). Bukan pelarangan total penebangan."
+  },
+  {
+    topic: 4, topicName: "♻️ Solusi Lingkungan",
+    image: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=600&q=80",
+    question: "Penggunaan energi terbarukan (matahari, angin, air) sebagai pengganti bahan bakar fosil bertujuan untuk...",
+    options: ["Menghemat listrik agar tagihan rumah tangga lebih murah saja", "Mengurangi emisi gas rumah kaca dan ketergantungan pada BBM", "Mengganti seluruh pembangkit listrik dalam waktu singkat", "Menghindari penggunaan listrik di malam hari"],
+    correct: 1,
+    explanation: "✅ Energi terbarukan (solar, angin, air) = tidak menghasilkan CO₂ saat digunakan → mengurangi efek rumah kaca + tidak akan habis seperti BBM = SOLUSI LINGKUNGAN JANGKA PANJANG."
+  },
+  {
+    topic: 4, topicName: "♻️ Solusi Lingkungan",
+    image: "https://images.unsplash.com/photo-1605600659908-0ef719419d41?w=600&q=80",
+    question: "Pembuatan lubang biopori di pekarangan rumah bermanfaat untuk...",
+    options: ["Membuang sampah organik agar tidak tercium baunya", "Meningkatkan resapan air hujan ke dalam tanah dan membuat kompos", "Mengalirkan air hujan ke selokan agar tidak menggenang di halaman", "Menyimpan air minum cadangan di bawah tanah saat musim kering"],
+    correct: 1,
+    explanation: "✅ Lubang biopori: (1) meningkatkan INFILTRASI air hujan → cegah banjir, (2) sampah organik di dalamnya terurai jadi KOMPOS. Bukan untuk membuang sampah sembarangan!"
+  },
+  {
+    topic: 4, topicName: "♻️ Solusi Lingkungan",
+    image: "https://images.unsplash.com/photo-1623227773843-d4c7823b2e98?w=600&q=80",
+    question: "Cara yang TEPAT untuk mengurangi pencemaran air sungai dari rumah tangga adalah...",
+    options: ["Membuang sampah di sungai saat air sedang deras agar terbawa", "Mengolah limbah cair rumah tangga sebelum dibuang, tidak membuang sampah ke sungai", "Menggunakan deterjen sebanyak mungkin agar pakaian lebih bersih", "Membuang minyak goreng bekas langsung ke saluran air"],
+    correct: 1,
+    explanation: "✅ Solusi pencemaran air: IPAL (instalasi pengolahan air limbah) + tidak buang sampah ke sungai. Deterjen dan minyak berlebih justru MENCEMARI air!"
+  },
+  {
+    topic: 4, topicName: "♻️ Solusi Lingkungan",
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80",
+    question: "Cagar alam dan suaka margasatwa dibuat pemerintah dengan tujuan...",
+    options: ["Menyediakan tempat wisata alam bagi masyarakat luas", "Melindungi keanekaragaman hayati dan mencegah kepunahan spesies", "Melarang semua aktivitas manusia di dalam kawasan tersebut selamanya", "Menyimpan cadangan kayu untuk kebutuhan industri di masa depan"],
+    correct: 1,
+    explanation: "✅ Cagar alam & suaka margasatwa = kawasan PERLINDUNGAN untuk menjaga keanekaragaman hayati dan mencegah kepunahan. Beberapa boleh untuk penelitian/wisata terbatas."
+  }
+];
+
+// =============================================
+// GAME STATE
+// =============================================
+let currentQuestions = [];
+let currentIndex = 0;
+let score = { correct: 0, wrong: 0, points: 0 };
+let answered = false;
+let currentMode = 'all';
+let topicScores = [0,0,0,0,0];
+let topicAttempts = [0,0,0,0,0];
+
+// =============================================
+// INIT BUBBLES
+// =============================================
+function initBubbles() {
+  const container = document.getElementById('bubbles');
+  for (let i = 0; i < 15; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = Math.random() * 60 + 20;
+    b.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*15+10}s;
+      animation-delay:${Math.random()*10}s;
+    `;
+    container.appendChild(b);
+  }
+}
+
+// =============================================
+// START QUIZ
+// =============================================
+function startQuiz(mode) {
+  currentMode = mode;
+  score = { correct: 0, wrong: 0, points: 0 };
+  topicScores = [0,0,0,0,0];
+  topicAttempts = [0,0,0,0,0];
+  updateScoreBar();
+
+  if (mode === 'all') {
+    currentQuestions = shuffle([...allQuestions]);
+  } else {
+    currentQuestions = shuffle(allQuestions.filter(q => q.topic === mode));
+  }
+
+  currentIndex = 0;
+  document.getElementById('home-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('question-screen').style.display = 'block';
+  loadQuestion();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// =============================================
+// LOAD QUESTION
+// =============================================
+function loadQuestion() {
+  const q = currentQuestions[currentIndex];
+  answered = false;
+
+  document.getElementById('q-badge').textContent = `Soal ${currentIndex + 1} / ${currentQuestions.length}`;
+  document.getElementById('q-topic').textContent = q.topicName;
+
+  const total = currentQuestions.length;
+  const pct = (currentIndex / total) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${currentIndex} / ${total} selesai`;
+
+  // Image
+  const imgEl = document.getElementById('q-image');
+  if (q.image) {
+    imgEl.src = q.image;
+    imgEl.style.display = 'block';
+    imgEl.onerror = function() { this.style.display = 'none'; };
+  } else {
+    imgEl.style.display = 'none';
+  }
+
+  document.getElementById('question-text').textContent = q.question;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, btn);
+    container.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('next-btn').style.display = 'none';
+}
+
+// =============================================
+// SELECT ANSWER
+// =============================================
+function selectAnswer(idx, btn) {
+  if (answered) return;
+  answered = true;
+
+  const q = currentQuestions[currentIndex];
+  const allBtns = document.querySelectorAll('.option-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const feedback = document.getElementById('feedback');
+
+  if (idx === q.correct) {
+    btn.classList.add('correct');
+    score.correct++;
+    score.points += 10;
+    topicScores[q.topic]++;
+    topicAttempts[q.topic]++;
+    feedback.textContent = q.explanation;
+    feedback.className = 'feedback correct-fb';
+  } else {
+    btn.classList.add('wrong');
+    allBtns[q.correct].classList.add('correct');
+    score.wrong++;
+    topicAttempts[q.topic]++;
+    feedback.textContent = '❌ Kurang tepat! ' + q.explanation;
+    feedback.className = 'feedback wrong-fb';
+  }
+
+  updateScoreBar();
+  document.getElementById('next-btn').style.display = 'block';
+
+  const isLast = currentIndex === currentQuestions.length - 1;
+  document.getElementById('next-btn').textContent = isLast ? '🏁 Lihat Hasil' : 'Soal Berikutnya ➜';
+}
+
+// =============================================
+// NEXT QUESTION
+// =============================================
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) {
+    showResult();
+  } else {
+    loadQuestion();
+  }
+}
+
+// =============================================
+// UPDATE SCORE
+// =============================================
+function updateScoreBar() {
+  document.getElementById('score-correct').textContent = score.correct;
+  document.getElementById('score-wrong').textContent = score.wrong;
+  document.getElementById('score-points').textContent = score.points;
+  document.getElementById('score-total').textContent = `${currentIndex}/${currentQuestions.length}`;
+}
+
+// =============================================
+// SHOW RESULT
+// =============================================
+function showResult() {
+  document.getElementById('question-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  const total = currentQuestions.length;
+  const pct = Math.round((score.correct / total) * 100);
+
+  document.getElementById('result-score').textContent = `${score.correct}/${total}`;
+
+  let emoji, title, msg, stars;
+  if (pct >= 90) {
+    emoji = '🏆'; title = 'Luar Biasa!'; stars = '⭐⭐⭐⭐⭐';
+    msg = `Nilaimu ${pct}%! Kamu SIAP ujian! Semua materi sudah dikuasai dengan sangat baik. Pertahankan terus! 🌸`;
+  } else if (pct >= 75) {
+    emoji = '🌸'; title = 'Bagus Sekali!'; stars = '⭐⭐⭐⭐';
+    msg = `Nilaimu ${pct}%! Hampir sempurna! Ulangi beberapa soal yang salah, dan kamu pasti bisa 100%! 💪`;
+  } else if (pct >= 60) {
+    emoji = '🌼'; title = 'Cukup Baik!'; stars = '⭐⭐⭐';
+    msg = `Nilaimu ${pct}%. Lumayan, tapi masih perlu belajar lebih keras! Fokus pada materi yang sering salah ya! 📚`;
+  } else if (pct >= 40) {
+    emoji = '😅'; title = 'Perlu Belajar Lagi!'; stars = '⭐⭐';
+    msg = `Nilaimu ${pct}%. Jangan menyerah! Baca lagi materinya dan coba ulang. Kamu pasti bisa! 🌟`;
+  } else {
+    emoji = '😤'; title = 'Ayo Semangat!'; stars = '⭐';
+    msg = `Nilaimu ${pct}%. Jangan putus asa! Belajar lebih giat, terutama baca penjelasan setiap soal. Coba lagi! 🔥`;
+  }
+
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-stars').textContent = stars;
+  document.getElementById('result-msg').textContent = msg;
+
+  const topicNames = ['Biotik & Abiotik', 'Interaksi Organisme', 'Siklus Air', 'Dampak Lingkungan', 'Solusi Lingkungan'];
+  const topicIcons = ['🌿','🐝','💧','🏭','♻️'];
+  let detailHTML = '<h3>📊 Rincian per Materi:</h3>';
+  topicNames.forEach((name, i) => {
+    if (topicAttempts[i] > 0) {
+      const pctT = Math.round((topicScores[i] / topicAttempts[i]) * 100);
+      const bar = '█'.repeat(Math.floor(pctT/10)) + '░'.repeat(10 - Math.floor(pctT/10));
+      detailHTML += `<div class="result-row">
+        <span>${topicIcons[i]} ${name}</span>
+        <span style="font-family:monospace;font-size:11px">${bar} ${topicScores[i]}/${topicAttempts[i]} (${pctT}%)</span>
+      </div>`;
+    }
+  });
+  document.getElementById('result-detail').innerHTML = detailHTML;
+}
+
+// =============================================
+// NAV
+// =============================================
+function goHome() {
+  document.getElementById('question-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('home-screen').style.display = 'block';
+  score = { correct: 0, wrong: 0, points: 0 };
+  updateScoreBar();
+  document.getElementById('score-total').textContent = '0/30';
+}
+
+function retryQuiz() {
+  startQuiz(currentMode);
+}
+
+// =============================================
+// INIT
+// =============================================
+initBubbles();
+</script>
+</body>
+</html>
